@@ -16,9 +16,10 @@ export default function CaptchaContainer({ onCompleteAction }: CaptchaContainerP
   const scriptLoaded = useRef<boolean>(false);
 
   useEffect(() => {
+    const container = containerRef.current;
     const captchaContainer = document.createElement('div');
     captchaContainer.className = 'captcha-page';
-    containerRef.current?.appendChild(captchaContainer);
+    container?.appendChild(captchaContainer);
 
     window.captchaCallback = (res: CapVerifyResult) => {
       onCompleteAction(res);
@@ -147,7 +148,9 @@ export default function CaptchaContainer({ onCompleteAction }: CaptchaContainerP
       }
     };
 
-    if (!scriptLoaded.current) {
+    if (window.TencentCaptcha) {
+      window.initCaptcha();
+    } else if (!scriptLoaded.current) {
       window.loadScript(
         'https://captcha.gtimg.com/TCaptcha.js',
         () => window.initCaptcha(),
@@ -165,8 +168,8 @@ export default function CaptchaContainer({ onCompleteAction }: CaptchaContainerP
     }
 
     return () => {
-      if (containerRef.current) {
-        containerRef.current.innerHTML = '';
+      if (container) {
+        container.innerHTML = '';
       }
     };
   }, [onCompleteAction]);
